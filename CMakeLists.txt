@@ -66,6 +66,8 @@ if(BUILD_TESTING)
         tests/policy/test_auth_008_009_external_access_governance.cpp
         tests/policy/test_dynamic_policy_invariants.cpp
         tests/policy/test_feedback_and_keystore_tsan_concurrency.cpp
+        tests/policy/test_feedback_stats_race.cpp
+
         tests/policy/test_feedback_replay_atomicity_generalized.cpp
         tests/resource/test_res_001_resource_guard_exception_safety.cpp
         tests/resource/test_res_002_resource_guard_batch_atomicity.cpp
@@ -170,6 +172,7 @@ if(BUILD_TESTING)
             test_dynamic_policy_engine
             test_feedback_replay_atomicity_generalized
             test_feedback_and_keystore_tsan_concurrency
+            test_feedback_stats_race
             test_auth_008_009_external_access_governance)
         target_compile_definitions("${_target}" PRIVATE MOTHER_H_TEST_BUILD)
     endforeach()

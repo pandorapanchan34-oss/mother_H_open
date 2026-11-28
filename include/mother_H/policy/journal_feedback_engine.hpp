@@ -441,7 +441,8 @@ public:
         return result;
     }
 
-    const std::unordered_map<std::string, OpPerformanceProfile>& stats() const noexcept {
+    std::unordered_map<std::string, OpPerformanceProfile> stats() const {
+        std::lock_guard<std::mutex> lock(mutex_);
         return stats_;
     }
 
