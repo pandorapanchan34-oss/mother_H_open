@@ -24,3 +24,4 @@
 
 # CMake preset build outputs
 /out/
+/build_ucrt_sync/
