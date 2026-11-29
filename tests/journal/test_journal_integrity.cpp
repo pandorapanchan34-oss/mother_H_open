@@ -121,7 +121,20 @@ public:
         const JournalCheckpoint& next
     ) noexcept override {
         if (!available_) return CheckpointStatus::BackendUnavailable;
-        if (fail_update_ || !initialized_ ||
+        if (!initialized_) {
+            if (fail_update_ ||
+                expected.lsn != 0 ||
+                expected.revision != 0 ||
+                !JournalIntegrity::hash_equal(expected.record_hash, JournalIntegrity::genesis_hash()) ||
+                next.revision == 0 ||
+                next.lsn == 0) {
+                return CheckpointStatus::Conflict;
+            }
+            initialized_ = true;
+            checkpoint_ = next;
+            return CheckpointStatus::Ok;
+        }
+        if (fail_update_ ||
             expected.lsn != checkpoint_.lsn ||
             expected.record_hash != checkpoint_.record_hash ||
             expected.revision != checkpoint_.revision) {
@@ -288,9 +301,15 @@ int main() {
         "2026-02-29T23:59:59.999999999Z"));
 
     MemoryCheckpointStore missing_checkpoint;
-    check(JournalIntegrity::verify_chain_and_advance(
-              valid_chain, keys, missing_checkpoint, kJournalStorage).status ==
-          IntegrityStatus::CheckpointUnavailable);
+    const IntegrityResult initial_create_result =
+        JournalIntegrity::verify_chain_and_advance(
+            valid_chain, keys, missing_checkpoint, kJournalStorage);
+    check(static_cast<bool>(initial_create_result));
+    check(initial_create_result.status == IntegrityStatus::Ok);
+    check(initial_create_result.record_hash == second_sealed.record_hash);
+    check(missing_checkpoint.value().lsn == 2);
+    check(missing_checkpoint.value().revision == 1);
+    check(missing_checkpoint.value().record_hash == second_sealed.record_hash);
 
     MemoryCheckpointStore unavailable_checkpoint;
     unavailable_checkpoint.initialize();
